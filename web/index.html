@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Online Ticket Reservation</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+}
+.event-card {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 10px 0;
+}
+button {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+#purchase-form {
+    margin-top: 30px;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+input {
+    display: block;
+    margin: 10px 0;
+    padding: 8px;
+    width: 100%;
+}
+    </style>
+</head>
+<body>
+    <h1>Upcoming Events</h1>
+    <div id="events-list"></div>
+
+    <div id="purchase-form" style="display:none;">
+        <h2>Purchase Ticket</h2>
+        <input type="text" id="userName" placeholder="Your Name">
+        <input type="email" id="userEmail" placeholder="Email">
+        <input type="number" id="age" placeholder="Your Age">
+        <button id="buyBtn">Buy Ticket</button>
+    </div>
+
+   <script>
+    // Load events on page load
+fetch('/events')
+    .then(res => res.json())
+    .then(events => {
+        const container = document.getElementById('events-list');
+        events.forEach(event => {
+            const div = document.createElement('div');
+            div.className = 'event-card';
+            div.innerHTML = `
+                <h3>${event.name}</h3>
+                <p>Date: ${event.date} | Venue: ${event.venue}</p>
+                <p>Base Price: $${event.base_price}</p>
+                <button onclick="selectEvent(${event.id})">Buy Ticket</button>
+            `;
+            container.appendChild(div);
+        });
+    });
+
+let selectedEventId = null;
+function selectEvent(eventId) {
+    selectedEventId = eventId;
+    document.getElementById('purchase-form').style.display = 'block';
+}
+
+document.getElementById('buyBtn').onclick = () => {
+    const userName = document.getElementById('userName').value;
+    const userEmail = document.getElementById('userEmail').value;
+    const age = parseInt(document.getElementById('age').value);
+    
+    if (!userName || !userEmail || isNaN(age)) {
+        alert('Please fill all fields');
+        return;
+    }
+    
+    fetch('/purchase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            eventId: selectedEventId,
+            userName: userName,
+            userEmail: userEmail,
+            age: age
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.paymentUrl) {
+            window.location.href = data.paymentUrl; // Redirect to Stripe Checkout
+        } else {
+            alert('Error: ' + data.error);
+        }
+    });
+};
+   </script>
+</body>
+</html>

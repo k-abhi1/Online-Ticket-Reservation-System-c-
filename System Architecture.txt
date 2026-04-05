@@ -1,0 +1,3 @@
+[Web Browser] <---> [C++ HTTP Server (sockets)] <---> [SQLite DB]
+                          |
+                          +---> [Stripe API (payment)]
